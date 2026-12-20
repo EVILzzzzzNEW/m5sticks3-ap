@@ -8,6 +8,17 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Convert image to C header
+        run: |
+          python3 -c '
+          data = open("src/10462.jpg", "rb").read()
+          with open("src/photo.h", "w") as f:
+              f.write("#pragma once\n#include <pgmspace.h>\n")
+              f.write("const unsigned char PHOTO_JPG[] PROGMEM = {")
+              f.write(",".join(f"0x{b:02x}" for b in data))
+              f.write("};\n")
+              f.write(f"const unsigned int PHOTO_JPG_LEN = {len(data)};\n")
+          '
       - name: Install PlatformIO & esptool
         run: pip install platformio esptool
       - name: Build and Merge .bin
